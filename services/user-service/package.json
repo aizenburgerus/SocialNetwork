@@ -1,1 +1,15 @@
-{"name":"user-service","version":"1.0.0","private":true,"scripts":{"start":"node app.js"},"dependencies":{"cors":"^2.8.5","express":"^4.21.2","jsonwebtoken":"^9.0.3","pg":"^8.16.0"}}
+{
+  "name": "user-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.8",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.0"
+  }
+}
