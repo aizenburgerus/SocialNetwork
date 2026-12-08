@@ -1,67 +1,45 @@
-const form = document.getElementById("registerForm");
 
+const form = document.getElementById("registerForm");
 const message = document.getElementById("message");
 
 form.addEventListener("submit", async (e) => {
-
     e.preventDefault();
 
-    const username = document.getElementById("username").value;
-
-    const email = document.getElementById("email").value;
-
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
+    message.textContent = "Выполняется регистрация...";
+
     try {
-
-        const response = await fetch(
-            "http://95.165.134.144:5000/api/auth/register",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    username,
-                    email,
-                    password
-                })
-            }
-        );
+        const response = await fetch("http://localhost:5001/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username,
+                email,
+                password
+            })
+        });
 
         const data = await response.json();
 
-        if (response.ok) {
-
-            message.innerHTML = `
-                <p class="text-green-600">
-                    ${data.message}
-                </p>
-            `;
-
-            setTimeout(() => {
-                window.location.href = "./login.html";
-            }, 1500);
-
-        } else {
-
-            message.innerHTML = `
-                <p class="text-red-600">
-                    ${data.message}
-                </p>
-            `;
+        if (!response.ok) {
+            message.textContent = data.message || "Ошибка регистрации";
+            return;
         }
 
+        message.textContent = data.message || "Регистрация прошла успешно";
+
+        setTimeout(() => {
+            window.location.href = "./login.html";
+        }, 1500);
+
     } catch (error) {
-
-        console.log(error);
-
-        message.innerHTML = `
-            <p class="text-red-600">
-                Ошибка подключения к серверу или введны не верно данные
-            </p>
-        `;
+        console.error("Ошибка регистрации:", error);
+        message.textContent = "Не удалось подключиться к серверу";
     }
 });
+

@@ -18,7 +18,7 @@ async function loadProfile() {
 
         const response =
             await fetch(
-                "http://95.165.134.144:5000/api/users/me",
+                "http://127.0.0.1:5000/api/users/me",
                 {
                     headers: {
                         Authorization: token
@@ -44,7 +44,7 @@ async function loadProfile() {
             document.getElementById(
                 "avatarImage"
             ).src =
-                `http://95.165.134.144:5000/uploads/${profile.avatar}`;
+                `http://127.0.0.1:5000/uploads/${profile.avatar}`;
         }
 
         document.getElementById(
@@ -101,7 +101,7 @@ async function loadPosts() {
     try {
 
         const response = await fetch(
-            "http://95.165.134.144:5000/api/posts"
+            "http://127.0.0.1:5000/api/posts"
         );
 
         const posts = await response.json();
@@ -179,7 +179,7 @@ async function loadPosts() {
                 try {
 
                     await fetch(
-                        `http://95.165.134.144:5000/api/posts/${post.id}/like`,
+                        `http://127.0.0.1:5000/api/posts/${post.id}/like`,
                         {
                             method: "POST",
 
@@ -213,7 +213,7 @@ async function loadPosts() {
                 try {
 
                     const response = await fetch(
-                        `http://95.165.134.144:5000/api/posts/${post.id}/comments`
+                        `http://127.0.0.1:5000/api/posts/${post.id}/comments`
                     );
 
                     const comments = await response.json();
@@ -284,7 +284,7 @@ if (deleteBtn) {
             try {
 
                 await fetch(
-    `http://95.165.134.144:5000/api/posts/comments/${comment.id}`,
+    `http://127.0.0.1:5000/api/posts/comments/${comment.id}`,
     {
         method: "DELETE",
         headers: {
@@ -335,7 +335,7 @@ if (deleteBtn) {
                 try {
 
                     await fetch(
-                        `http://95.165.134.144:5000/api/posts/${post.id}/comments`,
+                        `http://127.0.0.1:5000/api/posts/${post.id}/comments`,
                         {
                             method: "POST",
 
@@ -384,7 +384,7 @@ document.getElementById("createPostBtn")
     try {
 
         const response = await fetch(
-            "http://95.165.134.144:5000/api/posts",
+            "http://127.0.0.1:5000/api/posts",
             {
                 method: "POST",
 
@@ -450,7 +450,7 @@ searchBtn.addEventListener(
 
             const response =
                 await fetch(
-                    `http://95.165.134.144:5000/api/users/search?q=${query}`
+                    `http://127.0.0.1:5000/api/users/search?q=${query}`
                 );
 
             const users =
@@ -526,7 +526,7 @@ searchBtn.addEventListener(
                         try {
 
                             await fetch(
-                                `http://95.165.134.144:5000/api/users/${foundUser.id}/follow`,
+                                `http://127.0.0.1:5000/api/users/${foundUser.id}/follow`,
                                 {
                                     method:
                                         "POST",
@@ -589,7 +589,7 @@ avatarInput.addEventListener(
 
             const response =
                 await fetch(
-                    "http://95.165.134.144:5000/api/users/avatar",
+                    "http://127.0.0.1:5000/api/users/avatar",
                     {
                         method: "POST",
 
@@ -608,7 +608,7 @@ avatarInput.addEventListener(
             document.getElementById(
                 "avatarImage"
             ).src =
-                `http://95.165.134.144:5000/uploads/${data.avatar}`;
+                `http://127.0.0.1:5000/uploads/${data.avatar}`;
 
         } catch (error) {
 
@@ -636,7 +636,7 @@ if (saveBioBtn) {
             try {
 
                 await fetch(
-                    "http://95.165.134.144:5000/api/users/bio",
+                    "http://127.0.0.1:5000/api/users/bio",
                     {
                         method: "PUT",
 
@@ -694,7 +694,7 @@ if (changeUsernameBtn) {
 
                 const response =
                     await fetch(
-                        "http://95.165.134.144:5000/api/users/username",
+                        "http://127.0.0.1:5000/api/users/username",
                         {
                             method: "PUT",
 
