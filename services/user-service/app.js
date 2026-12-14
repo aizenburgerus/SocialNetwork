@@ -1,5 +1,5 @@
 const express=require("express");const cors=require("cors");const jwt=require("jsonwebtoken");const pool=require("./db");const {startUserRegisteredConsumer}=require("./events");
-const app=express();app.use(cors());app.use(express.json());
+const swaggerUi=require("swagger-ui-express");const swaggerDocument=require("./swagger");const app=express();app.use(cors());app.use(express.json({limit:"1mb"}));app.use("/api-docs",swaggerUi.serve,swaggerUi.setup(swaggerDocument));
 function auth(q,s,n){try{const t=(q.headers.authorization||"").replace(/^Bearer\s+/i,"");if(!t)throw Error();q.user=jwt.verify(t,process.env.JWT_SECRET);n();}catch{s.status(401).json({message:"Требуется авторизация"});}}
 app.get("/health",async(q,s)=>{try{await pool.query("SELECT 1");s.json({service:"user-service",status:"ok"});}catch{s.status(503).json({status:"database unavailable"});}});
 app.get("/users/search",async(q,s)=>{try{const r=await pool.query("SELECT user_id AS id,username,avatar,bio FROM profiles WHERE username ILIKE $1 LIMIT 20",["%"+String(q.query.q||"")+"%"]);s.json(r.rows);}catch(e){console.error(e);s.status(500).json({message:"Ошибка сервера"});}});
