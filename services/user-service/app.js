@@ -32,6 +32,21 @@ app.use("/uploads", express.static(UPLOAD_DIR, {
   }
 }));
 
+function optionalAuth(req, res, next) {
+  const header = req.headers.authorization || "";
+  const match = header.match(/^Bearer\\s+(.+)$/i);
+  if (!match) return next();
+  try {
+    if (!process.env.JWT_SECRET) return next();
+    const payload = jwt.verify(match[1], process.env.JWT_SECRET);
+    const id = Number(payload.id);
+    if (Number.isSafeInteger(id) && id > 0) req.user = { ...payload, id };
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Недействительный токен" });
+  }
+}
+
 function auth(req, res, next) {
   try {
     const header = req.headers.authorization || "";
@@ -94,14 +109,15 @@ app.get("/users/me", auth, async (req, res) => {
   }
 });
 
-app.get("/users/:id", validUserId, validate, async (req, res) => {
+app.get("/users/:id", optionalAuth, validUserId, validate, async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT p.user_id AS id, p.username, p.avatar, p.bio,
         (SELECT COUNT(*) FROM subscriptions WHERE following_id = p.user_id) AS followers,
-        (SELECT COUNT(*) FROM subscriptions WHERE follower_id = p.user_id) AS following
+        (SELECT COUNT(*) FROM subscriptions WHERE follower_id = p.user_id) AS following,
+        EXISTS(SELECT 1 FROM subscriptions WHERE follower_id = $2 AND following_id = p.user_id) AS is_following
        FROM profiles p WHERE p.user_id = $1`,
-      [Number(req.params.id)]
+      [Number(req.params.id), req.user?.id || 0]
     );
     if (!result.rows[0]) return res.status(404).json({ message: "Пользователь не найден" });
     return res.json(result.rows[0]);
