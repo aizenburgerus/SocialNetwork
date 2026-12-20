@@ -16,11 +16,10 @@ async function loadMessages() {
 
     const response =
         await fetch(
-            `http://95.165.134.144:5000/api/messages/${dialogId}`,
+            `http://127.0.0.1:5004/messages/${dialogId}`,
             {
                 headers: {
-                    Authorization:
-                        token
+                    Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`
                 }
             }
         );
@@ -77,7 +76,7 @@ document
             ).value;
 
         await fetch(
-            `http://95.165.134.144:5000/api/messages/${dialogId}`,
+            `http://127.0.0.1:5004/messages/${dialogId}`,
             {
                 method: "POST",
 
@@ -85,8 +84,7 @@ document
                     "Content-Type":
                         "application/json",
 
-                    Authorization:
-                        token
+                    Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`
                 },
 
                 body: JSON.stringify({
