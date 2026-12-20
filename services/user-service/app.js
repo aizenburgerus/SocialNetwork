@@ -51,11 +51,6 @@ function auth(req, res, next) {
 }
 
 const validUserId = param("id").isInt({ min: 1 }).withMessage("ID пользователя должен быть положительным целым числом");
-const usernameRules = body("username")
-  .isString().withMessage("Имя пользователя должно быть строкой").bail()
-  .trim().isLength({ min: 3, max: 50 }).withMessage("Имя пользователя должно содержать от 3 до 50 символов")
-  .matches(/^[a-zA-Zа-яА-ЯёЁ0-9_.-]+$/).withMessage("Имя пользователя содержит недопустимые символы");
-
 app.get("/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
