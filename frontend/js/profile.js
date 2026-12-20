@@ -605,6 +605,10 @@ avatarInput.addEventListener(
             const data =
                 await response.json();
 
+            if (!response.ok) {
+                throw new Error(data.message || "Не удалось загрузить аватар");
+            }
+
             document.getElementById(
                 "avatarImage"
             ).src =
@@ -612,7 +616,8 @@ avatarInput.addEventListener(
 
         } catch (error) {
 
-            console.log(error);
+            console.error("Ошибка загрузки аватара:", error);
+            alert(error.message || "Не удалось загрузить аватар");
         }
     }
 );
