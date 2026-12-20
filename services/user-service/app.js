@@ -34,7 +34,7 @@ app.use("/uploads", express.static(UPLOAD_DIR, {
 
 function optionalAuth(req, res, next) {
   const header = req.headers.authorization || "";
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) return next();
   try {
     if (!process.env.JWT_SECRET) return next();
