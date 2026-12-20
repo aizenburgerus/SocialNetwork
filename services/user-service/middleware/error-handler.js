@@ -8,6 +8,9 @@ function errorHandler(err, req, res, next) {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({ message: "Некорректный формат JSON" });
   }
+  if (err.status === 404) {
+    return res.status(404).json({ message: "Файл или ресурс не найден" });
+  }
   if (err.type === "entity.too.large") {
     return res.status(413).json({ message: "Размер запроса превышает допустимый предел" });
   }
