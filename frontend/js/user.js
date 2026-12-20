@@ -20,11 +20,25 @@ async function loadUser() {
 
         const response =
             await fetch(
-                `http://127.0.0.1:5002/users/${userId}`
+                `http://127.0.0.1:5002/users/${userId}`,
+                {
+                    headers: {
+                        Authorization: token
+                            ? (token.startsWith("Bearer ") ? token : `Bearer ${token}`)
+                            : ""
+                    }
+                }
             );
 
         const user =
             await response.json();
+
+        if (!response.ok) {
+            throw new Error(user.message || `Ошибка HTTP ${response.status}`);
+        }
+
+        followBtn.dataset.following = String(Boolean(user.is_following));
+        followBtn.textContent = user.is_following ? "Отписаться" : "Подписаться";
 
         document.getElementById(
             "username"
@@ -51,7 +65,7 @@ async function loadUser() {
             document.getElementById(
                 "avatar"
             ).src =
-                `http://127.0.0.1:5002/uploads/${user.avatar}`;
+                `http://127.0.0.1:5002${user.avatar}`;
         }
 
     } catch (error) {
