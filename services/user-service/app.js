@@ -204,7 +204,6 @@ app.post("/users/avatar", auth, uploadAvatar, validateAvatar, async (req, res) =
       return res.status(404).json({ message: "Профиль не найден" });
     }
 
-    const previousAvatar = result.rows[0].avatar;
     return res.status(201).json({
       message: "Аватар успешно обновлён",
       avatar: avatarUrl,
