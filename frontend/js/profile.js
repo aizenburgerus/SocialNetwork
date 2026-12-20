@@ -589,13 +589,13 @@ avatarInput.addEventListener(
 
             const response =
                 await fetch(
-                    "http://127.0.0.1:5000/api/users/avatar",
+                    "http://127.0.0.1:5002/users/avatar",
                     {
                         method: "POST",
 
                         headers: {
                             Authorization:
-                                token
+                                (token.startsWith("Bearer ") ? token : `Bearer ${token}`)
                         },
 
                         body: formData
@@ -608,7 +608,7 @@ avatarInput.addEventListener(
             document.getElementById(
                 "avatarImage"
             ).src =
-                `http://127.0.0.1:5000/uploads/${data.avatar}`;
+                `http://127.0.0.1:5002${data.avatar}`;
 
         } catch (error) {
 
