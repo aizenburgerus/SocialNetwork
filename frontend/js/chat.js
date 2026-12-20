@@ -128,7 +128,7 @@ input.addEventListener("keydown", event => {
     if (event.key === "Enter") sendMessage();
 });
 
-if (!dialogId || !/^\\d+$/.test(dialogId)) {
+if (!dialogId || !/^\d+$/.test(dialogId)) {
     container.textContent = "Некорректный идентификатор диалога.";
 } else {
     loadMessages();
