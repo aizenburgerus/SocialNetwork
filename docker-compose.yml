@@ -79,6 +79,8 @@ services:
       DB_PASSWORD: local_dev_change_me
       JWT_SECRET: local_dev_jwt_secret_change_before_deploy
       RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
+    volumes:
+      - user_uploads:/app/uploads
     ports: ["5002:5002"]
     depends_on:
       users-db: { condition: service_healthy }
@@ -119,3 +121,4 @@ volumes:
   users_data:
   posts_data:
   messages_data:
+  user_uploads:
