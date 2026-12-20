@@ -1,797 +1,398 @@
+const API = {
+    users: "http://127.0.0.1:5002",
+    posts: "http://127.0.0.1:5003"
+};
+
 const token = localStorage.getItem("token");
+let user = {};
 
-const user = JSON.parse(
-    localStorage.getItem("user")
-);
+try {
+    user = JSON.parse(localStorage.getItem("user") || "{}");
+} catch {
+    user = {};
+}
 
-
-// Проверка авторизации
-
-if (!token || !user) {
-
+if (!token || !user.id) {
     window.location.href = "./login.html";
+} else {
+    initializeProfile();
 }
 
-async function loadProfile() {
-
-    try {
-
-        const response =
-            await fetch(
-                "http://127.0.0.1:5000/api/users/me",
-                {
-                    headers: {
-                        Authorization: token
-                    }
-                }
-            );
-
-        const profile =
-            await response.json();
-
-        document.getElementById(
-            "username"
-        ).innerText =
-            profile.username;
-
-        document.getElementById(
-            "email"
-        ).innerText =
-            profile.email;
-
-        if (profile.avatar) {
-
-            document.getElementById(
-                "avatarImage"
-            ).src =
-                `http://127.0.0.1:5000/uploads/${profile.avatar}`;
-        }
-
-        document.getElementById(
-            "bioText"
-        ).innerText =
-            profile.bio || "Нет описания";
-
-        document.getElementById(
-            "bioInput"
-        ).value =
-            profile.bio || "";
-
-    } catch (error) {
-
-        console.log(error);
-    }
+function authHeaders(extra = {}) {
+    const value = token.startsWith("Bearer ") ? token : \`Bearer \${token}\`;
+    return { ...extra, Authorization: value };
 }
 
-loadProfile();
-
-
-// Данные пользователя
-
-document.getElementById("username").innerText =
-    user.username;
-
-document.getElementById("email").innerText =
-    user.email;
-
-
-// Выход
-
-document.getElementById("logoutBtn")
-.addEventListener("click", () => {
-
-    localStorage.removeItem("token");
-
-    localStorage.removeItem("user");
-
-    window.location.href = "./login.html";
-});
-
-
-// Контейнер постов
-
-const postsContainer =
-    document.getElementById("postsContainer");
-
-
-// Загрузка постов
-
-async function loadPosts() {
-
-    try {
-
-        const response = await fetch(
-            "http://127.0.0.1:5000/api/posts"
-        );
-
-        const posts = await response.json();
-
-        postsContainer.innerHTML = "";
-
-        posts.forEach(post => {
-
-            const postElement =
-                document.createElement("div");
-
-            postElement.className =
-                "bg-white rounded-2xl shadow p-6";
-
-            postElement.innerHTML = `
-                <h4 class="font-bold text-lg mb-2">
-                    ${post.username}
-                </h4>
-
-                <p class="text-gray-700 break-all">
-    ${post.content}
-</p>
-
-                <div class="flex gap-4 mt-4">
-
-                    <button
-                        class="likeBtn text-red-500"
-                        data-id="${post.id}"
-                    >
-                        ❤ ${post.likes_count}
-                    </button>
-
-                </div>
-
-                <!-- Комментарии -->
-
-                <div
-                    class="commentsContainer mt-4 space-y-2"
-                ></div>
-
-                <!-- Форма комментария -->
-
-                <div class="mt-4">
-
-                    <input
-                        type="text"
-                        placeholder="Комментарий..."
-                        class="commentInput border rounded p-2 w-full"
-                    >
-
-                    <button
-                        class="commentBtn bg-blue-500 text-white px-3 py-2 rounded mt-2"
-                        data-id="${post.id}"
-                    >
-                        Отправить
-                    </button>
-
-                </div>
-
-                <p class="text-gray-400 text-sm mt-4">
-                    ${new Date(post.created_at).toLocaleString()}
-                </p>
-            `;
-
-            postsContainer.appendChild(postElement);
-
-
-            // ===== ЛАЙК =====
-
-            const likeBtn =
-                postElement.querySelector(".likeBtn");
-
-            likeBtn.addEventListener("click", async () => {
-
-                try {
-
-                    await fetch(
-                        `http://127.0.0.1:5000/api/posts/${post.id}/like`,
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Authorization": token
-                            }
-                        }
-                    );
-
-                    loadPosts();
-
-                } catch (error) {
-
-                    console.log(error);
-                }
-            });
-
-
-            // ===== КОММЕНТАРИИ =====
-
-            const commentsContainer =
-                postElement.querySelector(
-                    ".commentsContainer"
-                );
-
-
-            // Загрузка комментариев
-
-            async function loadComments() {
-
-                try {
-
-                    const response = await fetch(
-                        `http://127.0.0.1:5000/api/posts/${post.id}/comments`
-                    );
-
-                    const comments = await response.json();
-
-                    commentsContainer.innerHTML = "";
-
-                    comments.forEach(comment => {
-
-                        const commentElement =
-                            document.createElement("div");
-
-                        commentElement.className =
-                            "bg-gray-100 rounded-lg p-3";
-
-                        commentElement.innerHTML = `
-    <div class="flex justify-between">
-
-        <div>
-
-            <p class="font-bold text-sm">
-                ${comment.username}
-            </p>
-
-            <p class="text-gray-700">
-                ${comment.content}
-            </p>
-
-        </div>
-
-        ${
-            comment.user_id === user.id
-            ? `
-                <button
-                    class="deleteCommentBtn text-red-500"
-                    data-id="${comment.id}"
-                >
-                    ✖
-                </button>
-            `
-            : ""
-        }
-
-    </div>
-`;
-
-                        commentsContainer.appendChild(
-                            commentElement
-                        );
-                        const deleteBtn =
-    commentElement.querySelector(
-        ".deleteCommentBtn"
-    );
-
-if (deleteBtn) {
-
-    deleteBtn.addEventListener(
-        "click",
-        async () => {
-
-            if (
-                !confirm(
-                    "Удалить комментарий?"
-                )
-            ) {
-                return;
-            }
-
-            try {
-
-                await fetch(
-    `http://127.0.0.1:5000/api/posts/comments/${comment.id}`,
-    {
-        method: "DELETE",
-        headers: {
-            Authorization: token
-        }
+async function readResponse(response) {
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.message || \`Ошибка запроса: HTTP \${response.status}\`);
     }
-);
-
-                loadComments();
-
-            } catch (error) {
-
-                console.log(error);
-            }
-        }
-    );
-}
-                    });
-
-                } catch (error) {
-
-                    console.log(error);
-                }
-            }
-
-
-            // Загружаем комментарии
-
-            loadComments();
-
-
-            // ===== ДОБАВЛЕНИЕ КОММЕНТАРИЯ =====
-
-            const commentBtn =
-                postElement.querySelector(".commentBtn");
-
-            commentBtn.addEventListener("click", async () => {
-
-                const input =
-                    postElement.querySelector(".commentInput");
-
-                const content = input.value;
-
-                if (!content.trim()) {
-                    return;
-                }
-
-                try {
-
-                    await fetch(
-                        `http://127.0.0.1:5000/api/posts/${post.id}/comments`,
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": token
-                            },
-
-                            body: JSON.stringify({
-                                content
-                            })
-                        }
-                    );
-
-                    input.value = "";
-
-                    loadComments();
-
-                } catch (error) {
-
-                    console.log(error);
-                }
-            });
-
-        });
-
-    } catch (error) {
-
-        console.log(error);
-    }
+    return data;
 }
 
+function showError(error) {
+    console.error(error);
+    alert(error.message || "Не удалось выполнить операцию");
+}
 
-// СОЗДАНИЕ ПОСТА
+function initializeProfile() {
+    const byId = (id) => document.getElementById(id);
+    const postsContainer = byId("postsContainer");
+    const avatarImage = byId("avatarImage");
 
-document.getElementById("createPostBtn")
-.addEventListener("click", async () => {
+    byId("username").textContent = user.username || "Пользователь";
+    byId("email").textContent = user.email || "";
 
-    const content =
-        document.getElementById("postContent").value;
+    byId("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "./login.html";
+    });
 
-    if (!content.trim()) {
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            "http://127.0.0.1:5000/api/posts",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json",
-
-                    "Authorization": token
-                },
-
-                body: JSON.stringify({
-                    content
-                })
-            }
-        );
-
-        if (response.ok) {
-
-            document.getElementById(
-                "postContent"
-            ).value = "";
-
-            loadPosts();
-        }
-
-    } catch (error) {
-
-        console.log(error);
-    }
-});
-
-// ЗАГРУЗКА ПРИ СТАРТЕ
-
-loadPosts();
-
-const searchBtn =
-    document.getElementById(
-        "searchBtn"
-    );
-
-const searchInput =
-    document.getElementById(
-        "searchInput"
-    );
-
-const searchResults =
-    document.getElementById(
-        "searchResults"
-    );
-
-
-searchBtn.addEventListener(
-    "click",
-    async () => {
-
-        const query =
-            searchInput.value;
-
-        if (!query.trim()) {
-            return;
-        }
-
+    async function loadProfile() {
         try {
+            const response = await fetch(\`\${API.users}/users/me\`, {
+                headers: authHeaders()
+            });
+            const profile = await readResponse(response);
 
-            const response =
-                await fetch(
-                    `http://127.0.0.1:5000/api/users/search?q=${query}`
-                );
+            byId("username").textContent = profile.username || user.username || "Пользователь";
+            byId("email").textContent = user.email || "";
+            byId("bioText").textContent = profile.bio || "Нет описания";
+            byId("bioInput").value = profile.bio || "";
+            byId("newUsername").value = profile.username || "";
 
-            const users =
-                await response.json();
+            user = { ...user, id: profile.id, username: profile.username };
+            localStorage.setItem("user", JSON.stringify(user));
 
-            searchResults.classList.remove(
-                "hidden"
-            );
-
-            searchResults.innerHTML = `
-                <h3 class="text-xl font-bold mb-4">
-                    Результаты поиска
-                </h3>
-            `;
-
-            users.forEach(foundUser => {
-
-                const userCard =
-                    document.createElement(
-                        "div"
-                    );
-
-                userCard.className =
-                    "border-b py-4 flex justify-between items-center";
-
-                userCard.innerHTML = `
-                    <div>
-
-                        <h4
-    class="font-bold cursor-pointer text-blue-500"
->
-    ${foundUser.username}
-</h4>
-
-                        <p class="text-gray-500">
-                            ${foundUser.bio || ""}
-                        </p>
-
-                    </div>
-
-                    <button
-                        class="followBtn bg-green-500 text-white px-4 py-2 rounded"
-                        data-id="${foundUser.id}"
-                    >
-                        Подписаться
-                    </button>
-                `;
-
-                searchResults.appendChild(
-                    userCard
-                );
-
-                userCard
-.querySelector("h4")
-.addEventListener(
-    "click",
-    () => {
-
-        window.location.href =
-            `user.html?id=${foundUser.id}`;
+            if (profile.avatar) {
+                avatarImage.src = \`\${API.users}\${profile.avatar}?t=\${Date.now()}\`;
+            } else {
+                avatarImage.src = "https://placehold.co/150";
+            }
+        } catch (error) {
+            showError(error);
+        }
     }
-);
 
-                const followBtn =
-                    userCard.querySelector(
-                        ".followBtn"
-                    );
+    async function loadComments(post, container) {
+        try {
+            const response = await fetch(\`\${API.posts}/posts/\${post.id}/comments\`);
+            const comments = await readResponse(response);
+            container.replaceChildren();
 
-                followBtn.addEventListener(
-                    "click",
-                    async () => {
+            comments.forEach((comment) => {
+                const item = document.createElement("div");
+                item.className = "bg-gray-100 rounded-lg p-3 flex justify-between gap-3";
 
+                const text = document.createElement("p");
+                text.className = "text-gray-700 break-words";
+                text.textContent = comment.content;
+
+                const author = document.createElement("span");
+                author.className = "block text-xs text-gray-500 mb-1";
+                author.textContent = \`Пользователь #\${comment.user_id}\`;
+
+                const textBlock = document.createElement("div");
+                textBlock.append(author, text);
+                item.appendChild(textBlock);
+
+                if (Number(comment.user_id) === Number(user.id)) {
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "text-red-500";
+                    remove.textContent = "Удалить";
+                    remove.addEventListener("click", async () => {
+                        if (!confirm("Удалить комментарий?")) return;
                         try {
-
-                            await fetch(
-                                `http://127.0.0.1:5000/api/users/${foundUser.id}/follow`,
-                                {
-                                    method:
-                                        "POST",
-
-                                    headers: {
-                                        Authorization:
-                                            token
-                                    }
-                                }
-                            );
-
-                            followBtn.innerText =
-                                "Подписка оформлена";
-
-                            followBtn.disabled =
-                                true;
-
+                            const result = await fetch(\`\${API.posts}/comments/\${comment.id}\`, {
+                                method: "DELETE",
+                                headers: authHeaders()
+                            });
+                            await readResponse(result);
+                            await loadComments(post, container);
                         } catch (error) {
-
-                            console.log(
-                                error
-                            );
+                            showError(error);
                         }
-                    }
-                );
+                    });
+                    item.appendChild(remove);
+                }
+
+                container.appendChild(item);
             });
-
         } catch (error) {
-
-            console.log(error);
+            console.error("Не удалось загрузить комментарии:", error);
+            container.textContent = "Не удалось загрузить комментарии";
         }
     }
-);
 
-const avatarInput =
-    document.getElementById(
-        "avatarInput"
-    );
-
-avatarInput.addEventListener(
-    "change",
-    async (e) => {
-
-        const file =
-            e.target.files[0];
-
-        if (!file) {
-            return;
-        }
-
-        const formData =
-            new FormData();
-
-        formData.append(
-            "avatar",
-            file
-        );
-
+    async function loadPosts() {
         try {
+            const response = await fetch(\`\${API.posts}/posts\`);
+            const posts = await readResponse(response);
+            postsContainer.replaceChildren();
 
-            const response =
-                await fetch(
-                    "http://127.0.0.1:5002/users/avatar",
-                    {
-                        method: "POST",
-
-                        headers: {
-                            Authorization:
-                                (token.startsWith("Bearer ") ? token : `Bearer ${token}`)
-                        },
-
-                        body: formData
-                    }
-                );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Не удалось загрузить аватар");
-            }
-
-            document.getElementById(
-                "avatarImage"
-            ).src =
-                `http://127.0.0.1:5002${data.avatar}`;
-
-        } catch (error) {
-
-            console.error("Ошибка загрузки аватара:", error);
-            alert(error.message || "Не удалось загрузить аватар");
-        }
-    }
-);
-
-const saveBioBtn =
-    document.getElementById(
-        "saveBioBtn"
-    );
-
-if (saveBioBtn) {
-
-    saveBioBtn.addEventListener(
-        "click",
-        async () => {
-
-            const bio =
-                document.getElementById(
-                    "bioInput"
-                ).value;
-
-            try {
-
-                await fetch(
-                    "http://127.0.0.1:5000/api/users/bio",
-                    {
-                        method: "PUT",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json",
-
-                            Authorization:
-                                token
-                        },
-
-                        body: JSON.stringify({
-                            bio
-                        })
-                    }
-                );
-
-                document.getElementById(
-                    "bioText"
-                ).innerText = bio;
-
-                alert(
-                    "Описание сохранено"
-                );
-
-            } catch (error) {
-
-                console.log(error);
-            }
-        }
-    );
-}
-
-const changeUsernameBtn =
-    document.getElementById(
-        "changeUsernameBtn"
-    );
-
-if (changeUsernameBtn) {
-
-    changeUsernameBtn.addEventListener(
-        "click",
-        async () => {
-
-            const username =
-                document.getElementById(
-                    "newUsername"
-                ).value;
-
-            if (!username.trim()) {
+            if (!Array.isArray(posts) || posts.length === 0) {
+                postsContainer.textContent = "Публикаций пока нет.";
                 return;
             }
 
-            try {
+            posts.forEach((post) => {
+                const card = document.createElement("article");
+                card.className = "bg-white rounded-2xl shadow p-6";
 
-                const response =
-                    await fetch(
-                        "http://127.0.0.1:5000/api/users/username",
-                        {
-                            method: "PUT",
+                const heading = document.createElement("h3");
+                heading.className = "font-bold text-lg mb-2";
+                heading.textContent = \`Пользователь #\${post.user_id}\`;
 
-                            headers: {
-                                "Content-Type":
-                                    "application/json",
+                const content = document.createElement("p");
+                content.className = "text-gray-700 whitespace-pre-wrap break-words";
+                content.textContent = post.content || "";
 
-                                Authorization:
-                                    token
-                            },
+                const actions = document.createElement("div");
+                actions.className = "flex gap-4 mt-4 items-center";
 
-                            body: JSON.stringify({
-                                username
-                            })
+                const like = document.createElement("button");
+                like.type = "button";
+                like.className = "likeBtn text-red-500";
+                like.textContent = \`❤ \${post.likes_count ?? 0}\`;
+                like.addEventListener("click", async () => {
+                    try {
+                        const result = await fetch(\`\${API.posts}/posts/\${post.id}/like\`, {
+                            method: "POST",
+                            headers: authHeaders()
+                        });
+                        await readResponse(result);
+                        await loadPosts();
+                    } catch (error) {
+                        showError(error);
+                    }
+                });
+                actions.appendChild(like);
+
+                if (Number(post.user_id) === Number(user.id)) {
+                    const removePost = document.createElement("button");
+                    removePost.type = "button";
+                    removePost.className = "text-red-600";
+                    removePost.textContent = "Удалить публикацию";
+                    removePost.addEventListener("click", async () => {
+                        if (!confirm("Удалить публикацию?")) return;
+                        try {
+                            const result = await fetch(\`\${API.posts}/posts/\${post.id}\`, {
+                                method: "DELETE",
+                                headers: authHeaders()
+                            });
+                            await readResponse(result);
+                            await loadPosts();
+                        } catch (error) {
+                            showError(error);
                         }
-                    );
-
-                const data =
-                    await response.json();
-
-                if (!response.ok) {
-
-                    alert(
-                        data.message
-                    );
-
-                    return;
+                    });
+                    actions.appendChild(removePost);
                 }
 
-                document.getElementById(
-                    "username"
-                ).innerText =
-                    username;
+                const comments = document.createElement("div");
+                comments.className = "commentsContainer mt-4 space-y-2";
 
-                const user =
-                    JSON.parse(
-                        localStorage.getItem(
-                            "user"
-                        )
-                    );
+                const commentInput = document.createElement("input");
+                commentInput.type = "text";
+                commentInput.maxLength = 2000;
+                commentInput.placeholder = "Комментарий...";
+                commentInput.className = "border rounded p-2 w-full mt-3";
 
-                user.username =
-                    username;
+                const commentButton = document.createElement("button");
+                commentButton.type = "button";
+                commentButton.className = "bg-blue-500 text-white px-3 py-2 rounded mt-2";
+                commentButton.textContent = "Отправить";
+                commentButton.addEventListener("click", async () => {
+                    const value = commentInput.value.trim();
+                    if (!value) return;
+                    try {
+                        const result = await fetch(\`\${API.posts}/posts/\${post.id}/comments\`, {
+                            method: "POST",
+                            headers: authHeaders({ "Content-Type": "application/json" }),
+                            body: JSON.stringify({ content: value })
+                        });
+                        await readResponse(result);
+                        commentInput.value = "";
+                        await loadComments(post, comments);
+                    } catch (error) {
+                        showError(error);
+                    }
+                });
 
-                localStorage.setItem(
-                    "user",
-                    JSON.stringify(user)
-                );
+                const date = document.createElement("p");
+                date.className = "text-gray-400 text-sm mt-4";
+                date.textContent = post.created_at
+                    ? new Date(post.created_at).toLocaleString()
+                    : "";
 
-                alert(
-                    "Имя изменено"
-                );
-
-            } catch (error) {
-
-                console.log(error);
-            }
-        }
-    );
-}   
-
-const editProfileBtn =
-    document.getElementById(
-        "editProfileBtn"
-    );
-
-const editProfilePanel =
-    document.getElementById(
-        "editProfilePanel"
-    );
-
-editProfileBtn.addEventListener(
-    "click",
-    () => {
-
-        editProfilePanel.classList.toggle(
-            "hidden"
-        );
-
-        if (
-            editProfilePanel.classList.contains(
-                "hidden"
-            )
-        ) {
-
-            editProfileBtn.innerText =
-                "Редактировать профиль";
-
-        } else {
-
-            editProfileBtn.innerText =
-                "Скрыть редактор";
+                card.append(heading, content, actions, comments, commentInput, commentButton, date);
+                postsContainer.appendChild(card);
+                loadComments(post, comments);
+            });
+        } catch (error) {
+            console.error("Не удалось загрузить публикации:", error);
+            postsContainer.textContent = error.message || "Не удалось загрузить публикации";
         }
     }
-);
+
+    byId("createPostBtn").addEventListener("click", async () => {
+        const input = byId("postContent");
+        const content = input.value.trim();
+        if (!content) {
+            alert("Введите текст публикации");
+            return;
+        }
+
+        try {
+            const response = await fetch(\`\${API.posts}/posts\`, {
+                method: "POST",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ content })
+            });
+            await readResponse(response);
+            input.value = "";
+            await loadPosts();
+        } catch (error) {
+            showError(error);
+        }
+    });
+
+    byId("avatarInput").addEventListener("change", async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("avatar", file);
+
+        try {
+            const response = await fetch(\`\${API.users}/users/avatar\`, {
+                method: "POST",
+                headers: authHeaders(),
+                body: formData
+            });
+            const data = await readResponse(response);
+            avatarImage.src = \`\${API.users}\${data.avatar}?t=\${Date.now()}\`;
+            alert("Аватар успешно обновлён");
+        } catch (error) {
+            showError(error);
+        } finally {
+            event.target.value = "";
+        }
+    });
+
+    byId("saveBioBtn").addEventListener("click", async () => {
+        const bio = byId("bioInput").value;
+        try {
+            const response = await fetch(\`\${API.users}/users/profile\`, {
+                method: "PUT",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ bio })
+            });
+            const profile = await readResponse(response);
+            byId("bioText").textContent = profile.bio || "Нет описания";
+            byId("bioInput").value = profile.bio || "";
+            alert("Описание профиля сохранено");
+        } catch (error) {
+            showError(error);
+        }
+    });
+
+    byId("changeUsernameBtn").addEventListener("click", async () => {
+        const username = byId("newUsername").value.trim();
+        if (!username) {
+            alert("Введите новое имя пользователя");
+            return;
+        }
+
+        try {
+            const response = await fetch(\`\${API.users}/users/profile\`, {
+                method: "PUT",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ username })
+            });
+            const profile = await readResponse(response);
+
+            byId("username").textContent = profile.username;
+            byId("newUsername").value = profile.username;
+            user = { ...user, username: profile.username };
+            localStorage.setItem("user", JSON.stringify(user));
+            alert("Имя пользователя изменено");
+        } catch (error) {
+            showError(error);
+        }
+    });
+
+    byId("searchBtn").addEventListener("click", async () => {
+        const query = byId("searchInput").value.trim();
+        if (!query) return;
+
+        const results = byId("searchResults");
+        try {
+            const response = await fetch(
+                \`\${API.users}/users/search?q=\${encodeURIComponent(query)}\`
+            );
+            const users = await readResponse(response);
+            results.classList.remove("hidden");
+            results.replaceChildren();
+
+            const title = document.createElement("h3");
+            title.className = "text-xl font-bold mb-4";
+            title.textContent = "Результаты поиска";
+            results.appendChild(title);
+
+            users.forEach((foundUser) => {
+                const row = document.createElement("div");
+                row.className = "border-b py-4 flex justify-between items-center gap-3";
+
+                const details = document.createElement("div");
+                const name = document.createElement("button");
+                name.type = "button";
+                name.className = "font-bold cursor-pointer text-blue-500";
+                name.textContent = foundUser.username;
+                name.addEventListener("click", () => {
+                    window.location.href = \`user.html?id=\${foundUser.id}\`;
+                });
+
+                const bio = document.createElement("p");
+                bio.className = "text-gray-500";
+                bio.textContent = foundUser.bio || "";
+                details.append(name, bio);
+
+                const follow = document.createElement("button");
+                follow.type = "button";
+                follow.className = "bg-green-500 text-white px-4 py-2 rounded";
+                follow.textContent = "Подписаться";
+                follow.addEventListener("click", async () => {
+                    try {
+                        const result = await fetch(\`\${API.users}/users/\${foundUser.id}/follow\`, {
+                            method: "POST",
+                            headers: authHeaders()
+                        });
+                        await readResponse(result);
+                        follow.textContent = "Подписка оформлена";
+                        follow.disabled = true;
+                    } catch (error) {
+                        showError(error);
+                    }
+                });
+
+                row.append(details, follow);
+                results.appendChild(row);
+            });
+
+            if (users.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "Пользователи не найдены";
+                results.appendChild(empty);
+            }
+        } catch (error) {
+            showError(error);
+        }
+    });
+
+    loadProfile();
+    loadPosts();
+}
