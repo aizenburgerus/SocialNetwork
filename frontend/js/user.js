@@ -151,7 +151,8 @@ document
 
         } catch (error) {
 
-            console.log(error);
+            console.error(error);
+            alert(error.message || "Не удалось изменить подписку");
         }
     }
 );
@@ -162,23 +163,28 @@ document
     "click",
     async () => {
 
-        const response =
-            await fetch(
+        try {
+            const response = await fetch(
                 `http://127.0.0.1:5004/messages/dialog/${userId}`,
                 {
                     method: "POST",
-
                     headers: {
                         Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`
                     }
                 }
             );
 
-        const dialog =
-            await response.json();
+            const dialog = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(dialog.message || `Ошибка HTTP ${response.status}`);
+            }
+            if (!dialog.id) throw new Error("Сервер не вернул ID диалога");
 
-        window.location.href =
-            `chat.html?dialog=${dialog.id}`;
+            window.location.href = `chat.html?dialog=${dialog.id}`;
+        } catch (error) {
+            console.error(error);
+            alert(error.message || "Не удалось открыть диалог");
+        }
     }
 );
 
