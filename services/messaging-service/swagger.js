@@ -62,7 +62,7 @@ module.exports = swaggerJsdoc({
             required: true,
             content: {
               "application/json": {
-                schema: { type: "object", required: ["content"], properties: { content: { type: "string", minLength: 1, example: "Привет! Как дела?" } } },
+                schema: { type: "object", required: ["content"], properties: { content: { type: "string", minLength: 1, maxLength: 4000, example: "Привет! Как дела?" } } },
                 example: { content: "Привет! Как дела?" }
               }
             }
