@@ -12,7 +12,8 @@ module.exports = swaggerJsdoc({
     tags: [
       { name: "Health", description: "Состояние сервиса" },
       { name: "Users", description: "Профили и поиск пользователей" },
-      { name: "Subscriptions", description: "Подписки между пользователями" }
+      { name: "Subscriptions", description: "Подписки между пользователями" },
+      { name: "Avatars", description: "Загрузка изображений профиля" }
     ],
     components: {
       securitySchemes: {
@@ -84,6 +85,36 @@ module.exports = swaggerJsdoc({
           responses: { 200: { description: "Подписка отменена" }, 401: { description: "Требуется авторизация" }, 500: { description: "Ошибка сервера" } }
         }
       },
+      "/users/avatar": {
+        post: {
+          tags: ["Avatars"],
+          summary: "Загрузка аватара текущего пользователя",
+          description: "Требуется JWT. Принимается один файл в поле avatar: JPEG, PNG или WebP, размером не более 5 МБ. Сервер проверяет сигнатуру содержимого.",
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: {
+                  type: "object",
+                  required: ["avatar"],
+                  properties: {
+                    avatar: { type: "string", format: "binary" }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            201: { description: "Аватар сохранён; возвращается URL изображения и профиль" },
+            400: { description: "Файл не передан или неверно сформирован запрос" },
+            401: { description: "Требуется авторизация" },
+            413: { description: "Размер файла превышает 5 МБ" },
+            415: { description: "Недопустимый формат или неверная сигнатура изображения" },
+            500: { description: "Не удалось сохранить изображение" }
+          }
+        }
+      },
       "/users/profile": {
         put: {
           tags: ["Users"], summary: "Изменение профиля текущего пользователя",
@@ -96,11 +127,10 @@ module.exports = swaggerJsdoc({
                   type: "object",
                   properties: {
                     username: { type: "string", example: "new_username" },
-                    avatar: { type: "string", nullable: true, example: "/uploads/avatar.png" },
                     bio: { type: "string", nullable: true, example: "Привет! Это мой профиль." }
                   }
                 },
-                example: { username: "new_username", avatar: "/uploads/avatar.png", bio: "Привет! Это мой профиль." }
+                example: { username: "new_username", bio: "Привет! Это мой профиль." }
               }
             }
           },
