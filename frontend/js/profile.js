@@ -19,14 +19,14 @@ if (!token || !user.id) {
 }
 
 function authHeaders(extra = {}) {
-    const value = token.startsWith("Bearer ") ? token : \`Bearer \${token}\`;
+    const value = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
     return { ...extra, Authorization: value };
 }
 
 async function readResponse(response) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-        throw new Error(data.message || \`Ошибка запроса: HTTP \${response.status}\`);
+        throw new Error(data.message || `Ошибка запроса: HTTP ${response.status}`);
     }
     return data;
 }
@@ -52,7 +52,7 @@ function initializeProfile() {
 
     async function loadProfile() {
         try {
-            const response = await fetch(\`\${API.users}/users/me\`, {
+            const response = await fetch(`${API.users}/users/me`, {
                 headers: authHeaders()
             });
             const profile = await readResponse(response);
@@ -67,7 +67,7 @@ function initializeProfile() {
             localStorage.setItem("user", JSON.stringify(user));
 
             if (profile.avatar) {
-                avatarImage.src = \`\${API.users}\${profile.avatar}?t=\${Date.now()}\`;
+                avatarImage.src = `${API.users}${profile.avatar}?t=${Date.now()}`;
             } else {
                 avatarImage.src = "https://placehold.co/150";
             }
@@ -78,7 +78,7 @@ function initializeProfile() {
 
     async function loadComments(post, container) {
         try {
-            const response = await fetch(\`\${API.posts}/posts/\${post.id}/comments\`);
+            const response = await fetch(`${API.posts}/posts/${post.id}/comments`);
             const comments = await readResponse(response);
             container.replaceChildren();
 
@@ -92,7 +92,7 @@ function initializeProfile() {
 
                 const author = document.createElement("span");
                 author.className = "block text-xs text-gray-500 mb-1";
-                author.textContent = \`Пользователь #\${comment.user_id}\`;
+                author.textContent = `Пользователь #${comment.user_id}`;
 
                 const textBlock = document.createElement("div");
                 textBlock.append(author, text);
@@ -106,7 +106,7 @@ function initializeProfile() {
                     remove.addEventListener("click", async () => {
                         if (!confirm("Удалить комментарий?")) return;
                         try {
-                            const result = await fetch(\`\${API.posts}/comments/\${comment.id}\`, {
+                            const result = await fetch(`${API.posts}/comments/${comment.id}`, {
                                 method: "DELETE",
                                 headers: authHeaders()
                             });
@@ -129,7 +129,7 @@ function initializeProfile() {
 
     async function loadPosts() {
         try {
-            const response = await fetch(\`\${API.posts}/posts\`);
+            const response = await fetch(`${API.posts}/posts`);
             const posts = await readResponse(response);
             postsContainer.replaceChildren();
 
@@ -144,7 +144,7 @@ function initializeProfile() {
 
                 const heading = document.createElement("h3");
                 heading.className = "font-bold text-lg mb-2";
-                heading.textContent = \`Пользователь #\${post.user_id}\`;
+                heading.textContent = `Пользователь #${post.user_id}`;
 
                 const content = document.createElement("p");
                 content.className = "text-gray-700 whitespace-pre-wrap break-words";
@@ -156,10 +156,10 @@ function initializeProfile() {
                 const like = document.createElement("button");
                 like.type = "button";
                 like.className = "likeBtn text-red-500";
-                like.textContent = \`❤ \${post.likes_count ?? 0}\`;
+                like.textContent = `❤ ${post.likes_count ?? 0}`;
                 like.addEventListener("click", async () => {
                     try {
-                        const result = await fetch(\`\${API.posts}/posts/\${post.id}/like\`, {
+                        const result = await fetch(`${API.posts}/posts/${post.id}/like`, {
                             method: "POST",
                             headers: authHeaders()
                         });
@@ -179,7 +179,7 @@ function initializeProfile() {
                     removePost.addEventListener("click", async () => {
                         if (!confirm("Удалить публикацию?")) return;
                         try {
-                            const result = await fetch(\`\${API.posts}/posts/\${post.id}\`, {
+                            const result = await fetch(`${API.posts}/posts/${post.id}`, {
                                 method: "DELETE",
                                 headers: authHeaders()
                             });
@@ -209,7 +209,7 @@ function initializeProfile() {
                     const value = commentInput.value.trim();
                     if (!value) return;
                     try {
-                        const result = await fetch(\`\${API.posts}/posts/\${post.id}/comments\`, {
+                        const result = await fetch(`${API.posts}/posts/${post.id}/comments`, {
                             method: "POST",
                             headers: authHeaders({ "Content-Type": "application/json" }),
                             body: JSON.stringify({ content: value })
@@ -247,7 +247,7 @@ function initializeProfile() {
         }
 
         try {
-            const response = await fetch(\`\${API.posts}/posts\`, {
+            const response = await fetch(`${API.posts}/posts`, {
                 method: "POST",
                 headers: authHeaders({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ content })
@@ -268,13 +268,13 @@ function initializeProfile() {
         formData.append("avatar", file);
 
         try {
-            const response = await fetch(\`\${API.users}/users/avatar\`, {
+            const response = await fetch(`${API.users}/users/avatar`, {
                 method: "POST",
                 headers: authHeaders(),
                 body: formData
             });
             const data = await readResponse(response);
-            avatarImage.src = \`\${API.users}\${data.avatar}?t=\${Date.now()}\`;
+            avatarImage.src = `${API.users}${data.avatar}?t=${Date.now()}`;
             alert("Аватар успешно обновлён");
         } catch (error) {
             showError(error);
@@ -286,7 +286,7 @@ function initializeProfile() {
     byId("saveBioBtn").addEventListener("click", async () => {
         const bio = byId("bioInput").value;
         try {
-            const response = await fetch(\`\${API.users}/users/profile\`, {
+            const response = await fetch(`${API.users}/users/profile`, {
                 method: "PUT",
                 headers: authHeaders({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ bio })
@@ -308,7 +308,7 @@ function initializeProfile() {
         }
 
         try {
-            const response = await fetch(\`\${API.users}/users/profile\`, {
+            const response = await fetch(`${API.users}/users/profile`, {
                 method: "PUT",
                 headers: authHeaders({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ username })
@@ -332,7 +332,7 @@ function initializeProfile() {
         const results = byId("searchResults");
         try {
             const response = await fetch(
-                \`\${API.users}/users/search?q=\${encodeURIComponent(query)}\`
+                `${API.users}/users/search?q=${encodeURIComponent(query)}`
             );
             const users = await readResponse(response);
             results.classList.remove("hidden");
@@ -353,7 +353,7 @@ function initializeProfile() {
                 name.className = "font-bold cursor-pointer text-blue-500";
                 name.textContent = foundUser.username;
                 name.addEventListener("click", () => {
-                    window.location.href = \`user.html?id=\${foundUser.id}\`;
+                    window.location.href = `user.html?id=${foundUser.id}`;
                 });
 
                 const bio = document.createElement("p");
@@ -367,7 +367,7 @@ function initializeProfile() {
                 follow.textContent = "Подписаться";
                 follow.addEventListener("click", async () => {
                     try {
-                        const result = await fetch(\`\${API.users}/users/\${foundUser.id}/follow\`, {
+                        const result = await fetch(`${API.users}/users/${foundUser.id}/follow`, {
                             method: "POST",
                             headers: authHeaders()
                         });
