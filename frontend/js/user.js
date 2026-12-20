@@ -20,7 +20,7 @@ async function loadUser() {
 
         const response =
             await fetch(
-                `http://95.165.134.144:5000/api/users/${userId}`
+                `http://127.0.0.1:5002/users/${userId}`
             );
 
         const user =
@@ -51,7 +51,7 @@ async function loadUser() {
             document.getElementById(
                 "avatar"
             ).src =
-                `http://95.165.134.144:5000/uploads/${user.avatar}`;
+                `http://127.0.0.1:5002/uploads/${user.avatar}`;
         }
 
     } catch (error) {
@@ -66,7 +66,7 @@ async function loadPosts() {
 
         const response =
             await fetch(
-                "http://95.165.134.144:5000/api/posts"
+                "http://127.0.0.1:5003/posts"
             );
 
         const posts =
@@ -119,23 +119,21 @@ document
 
         try {
 
-            await fetch(
-                `http://95.165.134.144:5000/api/users/${userId}/follow`,
+            const isFollowing = followBtn.dataset.following === "true";
+            const response = await fetch(
+                `http://127.0.0.1:5002/users/${userId}/follow`,
                 {
-                    method: "POST",
-
+                    method: isFollowing ? "DELETE" : "POST",
                     headers: {
-                        Authorization:
-                            token
+                        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`
                     }
                 }
             );
 
-            alert(
-                "Подписка оформлена"
-            );
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || `Ошибка HTTP ${response.status}`);
 
-            loadUser();
+            await loadUser();
 
         } catch (error) {
 
@@ -152,13 +150,12 @@ document
 
         const response =
             await fetch(
-                `http://95.165.134.144:5000/api/messages/dialog/${userId}`,
+                `http://127.0.0.1:5004/messages/dialog/${userId}`,
                 {
                     method: "POST",
 
                     headers: {
-                        Authorization:
-                            token
+                        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`
                     }
                 }
             );
