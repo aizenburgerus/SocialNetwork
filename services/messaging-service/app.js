@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const jwt = require("jsonwebtoken");
+const { verifyAccessToken } = require("./config/jwt");
 const { body, param } = require("express-validator");
 const pool = require("./db");
 const swaggerUi = require("swagger-ui-express");
@@ -16,8 +16,8 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 function auth(req, res, next) {
   try {
     const match = (req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
-    if (!match || !process.env.JWT_SECRET) return res.status(401).json({ message: "Требуется авторизация" });
-    req.user = jwt.verify(match[1], process.env.JWT_SECRET);
+    if (!match) return res.status(401).json({ message: "Требуется авторизация" });
+    req.user = verifyAccessToken(match[1]);
     if (!Number.isSafeInteger(Number(req.user.id)) || Number(req.user.id) < 1)
       return res.status(401).json({ message: "Недействительный токен" });
     req.user.id = Number(req.user.id);
