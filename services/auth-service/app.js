@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const { signAccessToken } = require("./config/jwt");
 const { body } = require("express-validator");
 
 const swaggerUi = require("swagger-ui-express");
@@ -215,24 +215,18 @@ app.post(
                 });
             }
 
-            if (!process.env.JWT_SECRET) {
-                console.error("JWT_SECRET is not configured");
-
+            let token;
+            try {
+                token = signAccessToken({
+                    id: user.id,
+                    email: user.email
+                });
+            } catch (keyError) {
+                console.error("JWT signing is not configured:", keyError.message);
                 return res.status(500).json({
                     message: "Сервис авторизации временно недоступен"
                 });
             }
-
-            const token = jwt.sign(
-                {
-                    id: user.id,
-                    email: user.email
-                },
-                process.env.JWT_SECRET,
-                {
-                    expiresIn: "7d"
-                }
-            );
 
             res.json({
                 token,
