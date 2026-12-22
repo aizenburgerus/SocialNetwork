@@ -64,10 +64,10 @@ services:
       DB_PASSWORD: local_dev_change_me
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
+      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     volumes:
       - ./secrets/jwt-private.pem:/run/secrets/jwt-private.pem:ro
       - ./secrets/jwt-public.pem:/run/secrets/jwt-public.pem:ro
-      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     ports: ["5001:5001"]
     depends_on:
       auth-db: { condition: service_healthy }
@@ -82,11 +82,10 @@ services:
       DB_USER: social_user
       DB_PASSWORD: local_dev_change_me
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
-    volumes:
-      - ./secrets/jwt-public.pem:/run/secrets/jwt-public.pem:ro
       RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     volumes:
       - user_uploads:/app/uploads
+      - ./secrets/jwt-public.pem:/run/secrets/jwt-public.pem:ro
     ports: ["5002:5002"]
     depends_on:
       users-db: { condition: service_healthy }
@@ -101,9 +100,9 @@ services:
       DB_USER: social_user
       DB_PASSWORD: local_dev_change_me
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
+      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     volumes:
       - ./secrets/jwt-public.pem:/run/secrets/jwt-public.pem:ro
-      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     ports: ["5003:5003"]
     depends_on:
       posts-db: { condition: service_healthy }
@@ -118,9 +117,9 @@ services:
       DB_USER: social_user
       DB_PASSWORD: local_dev_change_me
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
+      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     volumes:
       - ./secrets/jwt-public.pem:/run/secrets/jwt-public.pem:ro
-      RABBITMQ_URL: amqp://social_user:local_dev_change_me@rabbitmq:5672
     ports: ["5004:5004"]
     depends_on:
       messages-db: { condition: service_healthy }
