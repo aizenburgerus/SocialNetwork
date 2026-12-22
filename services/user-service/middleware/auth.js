@@ -2,7 +2,7 @@ const { verifyAccessToken } = require("../config/jwt");
 
 function optionalAuth(req, res, next) {
   const header = req.headers.authorization || "";
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) return next();
 
   try {
@@ -17,7 +17,7 @@ function optionalAuth(req, res, next) {
 
 function auth(req, res, next) {
   const header = req.headers.authorization || "";
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) return res.status(401).json({ message: "Требуется авторизация" });
 
   try {
