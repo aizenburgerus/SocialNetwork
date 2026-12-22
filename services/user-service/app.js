@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const jwt = require("jsonwebtoken");
+const { verifyAccessToken } = require("./config/jwt");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -37,8 +37,7 @@ function optionalAuth(req, res, next) {
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) return next();
   try {
-    if (!process.env.JWT_SECRET) return next();
-    const payload = jwt.verify(match[1], process.env.JWT_SECRET);
+    const payload = verifyAccessToken(match[1]);
     const id = Number(payload.id);
     if (Number.isSafeInteger(id) && id > 0) req.user = { ...payload, id };
     return next();
@@ -51,10 +50,10 @@ function auth(req, res, next) {
   try {
     const header = req.headers.authorization || "";
     const match = header.match(/^Bearer\s+(.+)$/i);
-    if (!match || !process.env.JWT_SECRET) {
+    if (!match) {
       return res.status(401).json({ message: "Требуется авторизация" });
     }
-    req.user = jwt.verify(match[1], process.env.JWT_SECRET);
+    req.user = verifyAccessToken(match[1]);
     if (!Number.isSafeInteger(Number(req.user.id)) || Number(req.user.id) < 1) {
       return res.status(401).json({ message: "Недействительный токен" });
     }
