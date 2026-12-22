@@ -7,3 +7,7 @@ uploads/
 **/uploads/
 *.log
 coverage/
+
+# Cryptographic keys and local secrets
+secrets/
+*.pem
